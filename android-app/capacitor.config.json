@@ -1,0 +1,6 @@
+{
+  "appId": "dev.lenis.app",
+  "appName": "편한길로",
+  "webDir": "www",
+  "server": { "androidScheme": "https", "allowNavigation": ["*"] }
+}

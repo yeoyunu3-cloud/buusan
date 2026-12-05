@@ -1,0 +1,3 @@
+stairs
+curb
+ramp

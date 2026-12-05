@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>편한길로</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f7fb;
+         font: 16px/1.5 "Noto Sans KR", system-ui, sans-serif; color: #102640; }
+  main { width: min(100% - 32px, 420px); }
+  h1 { margin: 0 0 4px; font-size: 32px; letter-spacing: -0.5px; }
+  p { margin: 0 0 24px; color: #5b6b80; }
+  label { display: block; font-weight: 700; margin-bottom: 8px; }
+  input { box-sizing: border-box; width: 100%; padding: 14px; border: 2px solid #d5deea; border-radius: 12px;
+          font: inherit; background: #fff; }
+  input:focus { outline: none; border-color: #1b64da; }
+  button { margin-top: 16px; width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #1b64da;
+           color: #fff; font: 700 17px/1 inherit; }
+  .err { color: #c9343a; min-height: 24px; margin-top: 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>편한길로</h1>
+  <p>가장 빠른 길이 아니라, 나에게 가장 편한 길</p>
+  <div class="err" id="err" role="alert">연결하는 중…</div>
+  <button type="button" id="retry" hidden>다시 연결</button>
+</main>
+<script>
+  // 서버 고정 주소(Tailscale Funnel)로 바로 연다. 주소를 입력받지 않는다. (bash build-apk.sh가 주소를 바꿔 넣는다)
+  const DEFAULT_SERVER = "https://macbookair.tail9fa2f6.ts.net";
+  const err = document.getElementById("err"), retry = document.getElementById("retry");
+
+  async function open() {
+    err.textContent = "연결하는 중…";
+    retry.hidden = true;
+    try {
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 8000);
+      await fetch(DEFAULT_SERVER + "/api/profiles", { signal: ctrl.signal, mode: "no-cors" });   // 다른 주소라 응답은 못 보지만 연결되는지는 알 수 있다
+    } catch {
+      err.textContent = "지금 서버가 꺼져 있어요. 잠시 뒤 다시 시도해 주세요";
+      retry.hidden = false;
+      return;
+    }
+    location.href = DEFAULT_SERVER;
+  }
+  retry.addEventListener("click", open);
+  open();
+</script>
+</body>
+</html>

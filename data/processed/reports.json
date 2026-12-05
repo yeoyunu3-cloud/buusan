@@ -1,0 +1,318 @@
+[
+  {
+    "lat": 35.1195,
+    "lon": 129.0355,
+    "profile": "stroller",
+    "kind": "obstacle",
+    "obstacle": "curb",
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "테스트: 공사 펜스 때문에 턱이 생긴 것 같아요",
+    "id": "748d23a4",
+    "created_at": "2026-11-20T15:25:39",
+    "status": "rejected",
+    "triage": {
+      "type": "curb",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "턱: 테스트: 공사 펜스 때문에 턱이 생긴 것 같아요",
+      "by": "rules"
+    },
+    "reviewed_at": "2026-11-20T15:25:48"
+  },
+  {
+    "lat": 35.14326108950582,
+    "lon": 129.09304208633307,
+    "profile": "wheelchair",
+    "kind": "obstacle",
+    "obstacle": "curb",
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "",
+    "id": "4f4b069c",
+    "created_at": "2026-12-02T11:34:44",
+    "status": "pending",
+    "triage": {
+      "type": "curb",
+      "temporary": false,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "턱 제보",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13353853402653,
+    "lon": 129.10254860261614,
+    "profile": "elderly",
+    "kind": "obstacle",
+    "obstacle": "steep",
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "",
+    "id": "2cadcabd",
+    "created_at": "2026-12-02T11:41:05",
+    "status": "pending",
+    "triage": {
+      "type": "steep",
+      "temporary": false,
+      "needs_check": false,
+      "place_mismatch": false,
+      "summary": "급경사 제보",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13281433582867,
+    "lon": 129.1029489040375,
+    "profile": "wheelchair",
+    "kind": "obstacle",
+    "obstacle": "curb",
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "",
+    "id": "9dc86467",
+    "created_at": "2026-12-02T11:57:54",
+    "status": "pending",
+    "triage": {
+      "type": "curb",
+      "temporary": false,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "턱 제보",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13280775513371,
+    "lon": 129.1029649972916,
+    "profile": "elderly",
+    "kind": "obstacle",
+    "obstacle": "stairs",
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사장",
+    "id": "a770737c",
+    "created_at": "2026-12-02T12:02:13",
+    "status": "pending",
+    "triage": {
+      "type": "stairs",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "계단: 공사장",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13280336800345,
+    "lon": 129.10297036170962,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "b07b95ed",
+    "created_at": "2026-12-02T12:50:30",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.132827497216965,
+    "lon": 129.1029489040375,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "d5e0ba81",
+    "created_at": "2026-12-02T12:53:56",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.132825303652396,
+    "lon": 129.10298109054568,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "b3b771ac",
+    "created_at": "2026-12-02T13:01:32",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13281652939352,
+    "lon": 129.10297572612765,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "0875dca5",
+    "created_at": "2026-12-02T13:11:04",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13280775513371,
+    "lon": 129.10298109054568,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "fff9bb20",
+    "created_at": "2026-12-02T13:31:23",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13280775513371,
+    "lon": 129.10297572612765,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "6d7ae583",
+    "created_at": "2026-12-02T13:35:53",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.132827497216965,
+    "lon": 129.10293817520144,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "7d687097",
+    "created_at": "2026-12-02T14:36:40",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13281433582867,
+    "lon": 129.1029649972916,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "01b1151f",
+    "created_at": "2026-12-02T15:05:59",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13280775513371,
+    "lon": 129.1029649972916,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "adffa37b",
+    "created_at": "2026-12-02T15:09:22",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  },
+  {
+    "lat": 35.13281652939352,
+    "lon": 129.10297036170962,
+    "profile": "stroller",
+    "kind": "construction",
+    "obstacle": null,
+    "needed_help": false,
+    "stroller_type": null,
+    "memo": "공사",
+    "id": "135a23ed",
+    "created_at": "2026-12-02T15:19:18",
+    "status": "pending",
+    "triage": {
+      "type": "construction",
+      "temporary": true,
+      "needs_check": true,
+      "place_mismatch": false,
+      "summary": "공사: 공사",
+      "by": "rules"
+    }
+  }
+]

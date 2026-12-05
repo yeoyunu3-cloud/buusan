@@ -1,0 +1,16 @@
+{
+  "name": "lenis-android",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "sync": "cap sync android",
+    "apk": "bash build-apk.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4"
+  }
+}

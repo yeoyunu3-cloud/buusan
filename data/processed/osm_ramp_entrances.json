@@ -1,0 +1,56 @@
+[
+  {
+    "name": "(이름 없음) 경사로 출입구",
+    "type": "ramp_entrance",
+    "lat": 35.1730797,
+    "lon": 128.9465228,
+    "note": "OSM node/6433181963 wheelchair=yes ramp=None",
+    "source": "osm",
+    "checked_at": "2026-11-09"
+  },
+  {
+    "name": "(이름 없음) 경사로 출입구",
+    "type": "ramp_entrance",
+    "lat": 35.243495,
+    "lon": 129.2154703,
+    "note": "OSM node/11017360056 wheelchair=yes ramp=None",
+    "source": "osm",
+    "checked_at": "2026-11-09"
+  },
+  {
+    "name": "(이름 없음) 경사로 출입구",
+    "type": "ramp_entrance",
+    "lat": 35.1716887,
+    "lon": 128.9466953,
+    "note": "OSM node/13760264635 wheelchair=yes ramp=None",
+    "source": "osm",
+    "checked_at": "2026-11-09"
+  },
+  {
+    "name": "(이름 없음) 경사로 출입구",
+    "type": "ramp_entrance",
+    "lat": 35.1717758,
+    "lon": 128.9471113,
+    "note": "OSM node/13760264650 wheelchair=yes ramp=None",
+    "source": "osm",
+    "checked_at": "2026-11-09"
+  },
+  {
+    "name": "(이름 없음) 경사로 출입구",
+    "type": "ramp_entrance",
+    "lat": 35.1730938,
+    "lon": 128.9468544,
+    "note": "OSM node/13760264653 wheelchair=yes ramp=None",
+    "source": "osm",
+    "checked_at": "2026-11-09"
+  },
+  {
+    "name": "(이름 없음) 경사로 출입구",
+    "type": "ramp_entrance",
+    "lat": 35.1703382,
+    "lon": 128.9488028,
+    "note": "OSM node/13760264656 wheelchair=yes ramp=None",
+    "source": "osm",
+    "checked_at": "2026-11-09"
+  }
+]

@@ -1,0 +1,8 @@
+path: "/Users/yeoyun-u/\u1107\u116E\u110B\u116E\u1109\u1161\u11AB/data/processed/busan_obstacles"
+train: train/images
+val: valid/images
+test: test/images
+names:
+  0: stairs
+  1: curb
+  2: ramp

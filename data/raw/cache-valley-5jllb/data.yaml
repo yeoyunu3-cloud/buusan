@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 8
+names: ['0 cross walk', '1 curb ramp', '2 pedestrian sign', '3 stop sign', '4 textured paving', '5 traffic light post', '6 traffic button', '7 traffic signal']
+
+roboflow:
+  workspace: smithfield
+  project: cache-valley-5jllb
+  version: 5
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/smithfield/cache-valley-5jllb/dataset/5

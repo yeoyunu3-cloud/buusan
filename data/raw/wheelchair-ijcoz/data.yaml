@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 5
+names: ['Crosswalk', 'Pedestrian', 'Ramp', 'Road', 'Sidewalk']
+
+roboflow:
+  workspace: vdk
+  project: wheelchair-ijcoz
+  version: 25
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/vdk/wheelchair-ijcoz/dataset/25

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>편한길로 발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  --navy:#0B192C; --card:#13233A; --line:#22334C; --ink:#102640; --muted:#6B7889; --mutedD:#9EADC2;
+  --blue:#1B64DA; --blueL:#66A1FF; --sky:#DDEBFF; --bg:#F3F6FA; --white:#fff; --red:#ED5C54;
+  --ease:cubic-bezier(0.22,1,0.36,1); --expo:cubic-bezier(0.16,1,0.3,1);
+  --kr:"Noto Sans KR",system-ui,sans-serif; --num:"Inter","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--kr);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* 1920×1080 무대를 창 크기에 맞춰 축소 */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--navy)}
+.slide{position:absolute;inset:0;display:none;background:var(--white)}
+.slide.active{display:block}
+.slide.dark{background:var(--navy);color:var(--white)}
+.slide.blue{background:var(--blue);color:var(--white)}
+.slide.soft{background:var(--bg)}
+
+/* 공통 머리말: 슬라이드가 바뀌어도 제자리에 남는다 (view-transition-name) */
+.top{position:absolute;left:96px;top:72px;right:96px;display:flex;gap:10px;align-items:center}
+.chip{font:500 20px var(--kr);padding:8px 18px;border-radius:20px;background:var(--bg);color:var(--muted)}
+.dark .chip{background:var(--line);color:var(--mutedD)}
+.chip.brand{background:var(--blue);color:#fff;font-family:var(--num);font-weight:700;view-transition-name:brand}
+.top .sec{view-transition-name:section}
+.page{margin-left:auto;font:500 22px var(--num);color:var(--muted);view-transition-name:page}
+.dark .page{color:var(--mutedD)}
+
+.kicker{position:absolute;left:96px;top:200px;font:500 24px var(--kr);color:var(--muted);view-transition-name:kicker}
+.dark .kicker{color:var(--mutedD)}
+h2{position:absolute;left:96px;top:248px;font:700 62px/1.36 var(--kr);letter-spacing:-1px;view-transition-name:title}
+.num{font-family:var(--num);font-weight:800;letter-spacing:-.03em;line-height:1}
+.foot{position:absolute;left:96px;bottom:52px;font:400 18px var(--kr);color:var(--muted)}
+
+/* 차례로 나타나기: 각 요소는 --i 순서만큼 늦게 */
+.slide.active [data-a]{animation:rise 1.1s var(--expo) both;animation-delay:calc(var(--i,0) * 70ms + 160ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.slide.active [data-a="fade"]{animation-name:fade}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.slide.active [data-a="scale"]{animation-name:pop}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(16px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+
+/* 막대: 0에서 목표 길이까지 */
+.bar{height:44px;border-radius:12px;background:var(--line);position:relative;overflow:hidden}
+.light .bar,.slide:not(.dark) .bar{background:var(--bg)}
+.bar>i{position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:12px;background:var(--c,var(--blue));transform-origin:left;transform:scaleX(0)}
+.slide.active .bar>i{animation:grow 1.4s var(--expo) both;animation-delay:calc(var(--i,0) * 110ms + 650ms)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bar+.num,.bar+b.num{animation:fade .5s var(--expo) both}
+.slide.active .bar+b.num{animation-delay:calc(var(--i,0) * 110ms + 1300ms)}
+.vbar{position:absolute;bottom:0;width:200px;border-radius:16px;background:var(--c);transform-origin:bottom;transform:scaleY(0)}
+.slide.active .vbar{animation:growY 1.4s var(--expo) both;animation-delay:calc(var(--i,0) * 160ms + 700ms)}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+
+/* 선·호 그리기: pathLength=1 기준으로 0 → 1 */
+.draw{fill:none;stroke-dasharray:1;stroke-dashoffset:1}
+.slide.active .draw{animation:drawIn 1.4s var(--expo) both;animation-delay:calc(var(--i,0) * 120ms + 500ms)}
+@keyframes drawIn{to{stroke-dashoffset:0}}
+.slide.active .draw-head{animation:fade .4s var(--expo) both;animation-delay:calc(var(--i,0) * 120ms + 1100ms)}
+/* 영상: 배경과 섞이도록 둥근 모서리 + 부드러운 가장자리 */
+.video-bleed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.video-bleed+.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,25,44,0) 55%,rgba(11,25,44,.92) 100%)}
+.video-card{position:absolute;border-radius:36px;overflow:hidden;object-fit:cover;
+  -webkit-mask-image:radial-gradient(120% 120% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(120% 120% at 50% 50%,#000 70%,transparent 100%)}
+.phone{position:absolute;width:393px;height:852px;border-radius:40px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.25);background:#fff}
+.phone img{width:100%;height:100%;display:block}
+.card{position:absolute;border-radius:32px;background:var(--bg);padding:40px}
+.dark .card{background:var(--card)}
+
+
+/* 표지 폰 목업: 기울어진 채 떠오르며 자리 잡고, 아주 천천히 떠 있는다 */
+.hero-phones{position:absolute;left:880px;top:10px;width:1080px;height:1080px;object-fit:contain;pointer-events:none;view-transition-name:hero}
+.slide.active .hero-phones{animation:heroIn 1.6s var(--ease) .15s both, heroFloat 7s ease-in-out 1.8s infinite alternate}
+@keyframes heroIn{from{opacity:0;transform:translate(60px,80px) rotate(4deg) scale(.94);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes heroFloat{to{transform:translateY(-14px) rotate(-.6deg)}}
+/* 막대 차트 영상: 슬라이드 배경과 같은 색이라 경계 없이 섞인다 */
+.chart{position:absolute;object-fit:fill}
+
+/* 발표자 노트 (N) */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:rgba(11,25,44,.94);color:#E7EEF8;
+  font:400 18px/1.7 var(--kr);padding:20px 32px 28px;transform:translateY(100%);transition:transform .5s var(--ease);z-index:10}
+#notes.show{transform:none}
+#notes b{color:#fff}
+#progress{position:fixed;left:0;top:0;height:3px;background:var(--blueL);transition:width .6s var(--ease);z-index:11}
+#hint{position:fixed;right:16px;bottom:12px;font:500 12px var(--kr);color:#556;z-index:9}
+
+/* 슬라이드 전환: View Transitions — 같은 이름의 요소는 모양이 이어지고, 나머지는 부드럽게 겹쳐 바뀐다 */
+::view-transition-group(*){animation-duration:.95s;animation-timing-function:var(--expo)}
+::view-transition-image-pair(*){isolation:auto}
+::view-transition-old(*),::view-transition-new(*){animation-timing-function:var(--expo);mix-blend-mode:normal}
+::view-transition-old(root){animation:.55s var(--expo) both vt-out}
+::view-transition-new(root){animation:.9s var(--expo) .05s both vt-in}
+@keyframes vt-out{to{opacity:0;transform:translateY(-10px) scale(.99);filter:blur(6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px) scale(1.01);filter:blur(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage">
+
+
+<!-- 01 표지 -->
+<section class="slide blue" data-notes="안녕하세요, 팀 벼락위에포효입니다. 저희 서비스 **편한길로**는 가장 빠른 길이 아니라 **나에게 가장 편한 길**을 찾아 주는 부산 도보 길찾기입니다.">
+  <div class="num" data-a style="position:absolute;left:110px;top:240px;font-size:190px;color:#fff;view-transition-name:logo">편한길로</div>
+  <div data-a style="--i:1;position:absolute;left:120px;top:560px;font:700 64px/1.35 var(--kr)">가장 빠른 길이 아니라,<br>나에게 가장 편한 길</div>
+  <div data-a style="--i:2;position:absolute;left:120px;top:960px;font:500 24px var(--kr);color:var(--sky)">부산 도보 길찾기 · 2026 PKNU AI·SW 경진대회 · 팀 LenisDev</div>
+  <img class="hero-phones" src="media/phones.png" alt="편한길로 경로 비교 화면과 지도 홈 화면">
+</section>
+
+<!-- 02 팀 -->
+<section class="slide" data-notes="저희 팀은 네 명입니다.&#10;*(한 명씩 이름만 짧게)*">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">팀 소개</span><span class="page">02 / 17</span></div>
+  <h2 style="top:170px">편한길로를 만든 사람들</h2>
+  <div id="team"></div>
+</section>
+
+<!-- 03 문제 -->
+<section class="slide dark" data-notes="부산은 언덕과 계단의 도시입니다. 경사가 있는 보행 구간이 **8만 개가 넘는데**, 지도에 등록된 계단은 **600곳 정도**뿐입니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">01 왜 만들었나</span><span class="page">03 / 17</span></div>
+  <div class="kicker" data-a>부산 보행 도로 분석</div>
+  <h2 data-a style="--i:1">부산은 걷는 길<br>곳곳이 경사예요</h2>
+  <div class="num" data-a style="--i:2;position:absolute;left:760px;top:250px;font-size:250px" >8만+</div>
+  <div data-a style="--i:3;position:absolute;left:776px;top:540px;font:500 30px var(--kr);color:var(--blueL)">경사가 있는 보행 구간 수</div>
+  <div style="position:absolute;left:96px;right:96px;top:700px;height:2px;background:var(--line)"></div>
+  <div class="stats3" style="position:absolute;left:96px;top:750px;display:flex;gap:120px">
+    <div data-a style="--i:4"><span class="num" style="font-size:96px" data-count="600">600</span><b style="font-size:32px;color:var(--mutedD)"> 곳</b><p style="color:var(--mutedD);font-size:22px;margin-top:14px">지도(OSM)에 등록된 계단 (약)</p></div>
+    <div data-a style="--i:5"><span class="num" style="font-size:96px" data-count="30">30</span><b style="font-size:32px;color:var(--mutedD)"> %</b><p style="color:var(--mutedD);font-size:22px;margin-top:14px">부산역 → 이바구캠프 최단 경로 최대 경사</p></div>
+    <div data-a style="--i:6"><span class="num" style="font-size:96px" data-count="16">16</span><b style="font-size:32px;color:var(--mutedD)"> 개</b><p style="color:var(--mutedD);font-size:22px;margin-top:14px">분석한 구·군 (부산 전체)</p></div>
+  </div>
+  <div class="foot">OpenStreetMap 보행 도로망 × FABDEM 30m 고도 자료 · 편한길로 분석</div>
+</section>
+
+<!-- 04 사례 (영상 카드 포함) -->
+<section class="slide" data-notes="부산역에서 이바구캠프까지 유아차로 가면, 최단 경로엔 **계단**과 **30% 가까운 경사**가 있습니다. 편한길로 길은 350m쯤 더 걷는 대신 계단이 없습니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">01 왜 만들었나</span><span class="page">04 / 17</span></div>
+  <div class="kicker" data-a>부산역 → 이바구캠프 · 유아차</div>
+  <h2 data-a style="--i:1">최단 경로는<br>유아차에게 가장 힘든 길</h2>
+  <div id="compare4" style="display:none"></div>
+  <video class="chart" src="media/ChartCase.mp4" muted playsinline preload="auto" style="left:96px;top:450px;width:1728px;height:530px"></video>
+  <div class="foot" data-a style="--i:6">대신 350m쯤 더 걸어요</div>
+</section>
+
+<!-- 05 사용자 -->
+<section class="slide" data-notes="저희 사용자는 **이동이 불편한 사람들**, 유아차·캐리어·고령자·임산부·장애인입니다. 이동 유형 **5가지**마다 피할 경사와 계단 기준을 다르게 둡니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">02 누구를 위해</span><span class="page">05 / 17</span></div>
+  <h2 style="top:170px">바퀴와 함께 걷는 사람들</h2>
+  <div id="persona"></div>
+  <div data-a style="--i:4;position:absolute;left:96px;top:800px;display:flex;align-items:center;gap:20px">
+    <span class="num" style="font-size:96px;color:var(--blue)">5</span><b style="font-size:32px">가지 이동 유형</b>
+    <span class="chip">유아차</span><span class="chip">캐리어</span><span class="chip">고령자</span><span class="chip">임산부</span><span class="chip">장애인</span>
+  </div>
+  <div class="foot">퍼소나는 개발서에서 정한 가상 인물</div>
+</section>
+
+<!-- 모션 · 경로 -->
+<section class="slide dark" data-notes="*(영상)* 같은 출발지와 도착지라도, 편한길로는 언덕을 곧장 넘지 않고 둘러 갑니다.">
+  <video class="video-bleed" src="media/RouteDraw.mp4" muted playsinline preload="auto"></video>
+  <div class="veil"></div>
+  <div data-a style="position:absolute;left:96px;bottom:90px;font:700 64px/1.3 var(--kr);color:#fff">빠른 길 말고,<br>편한 길을 찾아요</div>
+</section>
+
+<!-- 06 해결 -->
+<section class="slide" data-notes="편한길로는 **편한 길과 최단 경로를 나란히** 보여 줍니다. 조금 더 걷는 대신 가파른 길이 **4분의 1쯤** 줄고, 그 이유를 화면에서 숫자로 설명합니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">03 편한길로의 해결</span><span class="page">06 / 17</span></div>
+  <div class="kicker" data-a>초량6동 주민센터 → 새부산병원 · 유아차</div>
+  <h2 data-a style="--i:1">조금 더 걷고,<br>가파른 길은 줄여요</h2>
+  <video class="chart" src="media/ChartSolve.mp4" muted playsinline preload="auto" style="left:96px;top:440px;width:600px;height:600px"></video>
+  <div class="num" data-a style="--i:5;position:absolute;left:690px;top:560px;font-size:150px;color:var(--blue)">약 −25%</div>
+  <div data-a style="--i:6;position:absolute;left:700px;top:720px;font:500 26px var(--kr);color:var(--muted)">가파른 구간 길이</div>
+  <div class="phone" data-a="scale" style="--i:2;left:1400px;top:114px;view-transition-name:phone"><img src="media/compare.png" alt="경로 비교 화면"></div>
+</section>
+
+<!-- 07 결과 3구간 -->
+<section class="slide dark" data-notes="시연 구간 세 곳 모두 가파른 길이 줄었고, 이바구캠프 구간은 **계단이 없어졌습니다.**">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">03 편한길로의 해결</span><span class="page">07 / 17</span></div>
+  <div class="kicker" data-a>시연 구간 3곳 · 가파른 구간 길이 변화</div>
+  <h2 data-a style="--i:1">세 구간 모두<br>가파른 길이 줄었어요</h2>
+  <div id="routes3" style="display:none"></div>
+  <video class="chart" src="media/ChartResult.mp4" muted playsinline preload="auto" style="left:96px;top:470px;width:1728px;height:520px"></video>
+  <div class="foot">경사는 FABDEM 30m 고도 자료로 추정한 값 · 현장 측정 아님</div>
+</section>
+
+<!-- 08 화면 -->
+<section class="slide soft" data-notes="실제 화면입니다. 검색하고, 두 경로를 비교하고, 안내를 받고, 장애물을 제보합니다.&#10;*(휴대폰 시연 30초)*">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">03 편한길로의 해결</span><span class="page">08 / 17</span></div>
+  <h2 style="top:170px">휴대폰에서 다섯 단계</h2>
+  <div id="screens"></div>
+</section>
+
+<!-- 모션 · AI -->
+<section class="slide dark" data-notes="*(영상)* 이번 대회 주제인 **AI**입니다. AI가 부산 거리 사진에서 계단, 경사로, 턱을 찾습니다.">
+  <video class="video-bleed" src="media/AIScan.mp4" muted playsinline preload="auto"></video>
+  <div class="veil"></div>
+  <div data-a style="position:absolute;left:96px;bottom:90px;font:700 64px/1.3 var(--kr);color:#fff">지도에 없는 장애물,<br>AI가 사진에서 찾아요</div>
+</section>
+
+<!-- 09 AI 파이프라인 -->
+<section class="slide dark" data-notes="공개 사진 **1만여 장**으로 YOLO 모델을 학습하고, 부산 사진 **2,500여 장**에서 장애물 **1,000개 이상**을 찾아 경로에 반영했습니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">04 AI</span><span class="page">09 / 17</span></div>
+  <div class="kicker" data-a>YOLO 객체 탐지 파이프라인</div>
+  <h2 data-a style="--i:1">AI가 부산 거리 사진에서<br>계단·턱·경사로를 찾아요</h2>
+  <div id="pipeline"></div>
+</section>
+
+<!-- 10 AI 성능 -->
+<section class="slide" data-notes="처음 보는 사진으로 평가하니 **계단 인식 정확도가 0.64** 정도였습니다. 턱과 경사로는 사진이 적어 아직 낮습니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">04 AI</span><span class="page">10 / 17</span></div>
+  <div class="kicker" data-a>YOLO11n v2 · test 사진 약 1,000장</div>
+  <h2 data-a style="--i:1">계단 인식 정확도<br>mAP50 약 0.64</h2>
+  <svg data-a="scale" style="--i:2;position:absolute;left:120px;top:460px" width="440" height="440" viewBox="0 0 440 440">
+    <circle cx="220" cy="220" r="190" fill="none" stroke="#F3F6FA" stroke-width="40"/>
+    <circle class="ring" cx="220" cy="220" r="190" fill="none" stroke="#1B64DA" stroke-width="40" stroke-linecap="round" transform="rotate(-90 220 220)" stroke-dasharray="1194" stroke-dashoffset="1194" style="--to:431"/>
+    <circle class="ring-tip" cx="220" cy="30" r="14" fill="#fff" stroke="#1B64DA" stroke-width="6" style="transform-origin:220px 220px;transform:rotate(0deg);opacity:0"/>
+  </svg>
+  <div class="num" data-a style="--i:3;position:absolute;left:120px;top:615px;width:440px;text-align:center;font-size:96px">0.64</div>
+  <div style="position:absolute;left:120px;top:725px;width:440px;text-align:center;color:var(--muted);font-size:24px">계단 mAP50</div>
+  <div id="classes" style="display:none"></div>
+  <video class="chart" src="media/ChartModel.mp4" muted playsinline preload="auto" style="left:680px;top:440px;width:1144px;height:520px"></video>
+  <div class="foot">학습 박스 1만 7천여 개 (계단 위주) · 원본 사진 단위로 나눠 test 사진이 학습에 섞이지 않게 함</div>
+</section>
+
+<!-- 11 AI 부산 결과 -->
+<section class="slide dark" data-notes="그 결과 지도에 없던 **계단 후보를 100곳 넘게** 찾았습니다. 사람이 사진으로 확인한 뒤 반영합니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">04 AI</span><span class="page">11 / 17</span></div>
+  <div class="kicker" data-a>Mapillary 부산 거리 사진 2,500여 장 분석 결과</div>
+  <h2 data-a style="--i:1">지도에 없던 계단 후보를<br>AI가 찾았어요</h2>
+  <div data-a style="--i:2;position:absolute;left:96px;top:470px"><span class="num" style="font-size:260px" >100+</span><b style="font-size:56px;color:var(--blueL)"> 곳</b></div>
+  <div data-a style="--i:3;position:absolute;left:104px;top:760px;font:500 28px var(--kr);color:var(--mutedD)">지도(OSM)에 없는 계단 후보</div>
+  <div id="found" style="display:none"></div>
+  <video class="chart" src="media/ChartFound.mp4" muted playsinline preload="auto" style="left:880px;top:440px;width:944px;height:520px"></video>
+  <div class="foot">후보는 사진으로 사람이 확인한 뒤 지도에 반영해요</div>
+</section>
+
+<!-- 12 AI 다음 -->
+<section class="slide" data-notes="한계도 있습니다. 외국 사진으로 배워서 한국 계단을 **4분의 1 정도**만 다시 찾았습니다. 그래서 **한국 계단 사진**으로 다시 학습 중이고, 이용자 제보는 Claude AI가 분류합니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">04 AI</span><span class="page">12 / 17</span></div>
+  <div class="kicker" data-a>솔직한 한계와 개선</div>
+  <h2 data-a style="--i:1">AI도 아직 놓쳐요.<br>그래서 더 배우고 있어요</h2>
+  <div class="card" data-a style="--i:2;left:96px;top:470px;width:820px;height:440px"><b style="color:var(--red);font-size:24px">지금</b><div class="num" style="font-size:150px;color:var(--red);margin:20px 0">약 23%</div><p style="font-size:26px;font-weight:500">사진이 있는 지도 계단 22곳 중<br>AI가 다시 찾은 곳 5곳</p></div>
+  <div class="card" data-a style="--i:3;left:1004px;top:470px;width:820px;height:440px;background:var(--blue);color:#fff"><b style="color:var(--sky);font-size:24px">진행 중 · v4</b><div style="margin:20px 0"><span class="num" style="font-size:150px">4,000</span><b style="font-size:44px;color:var(--sky)"> 장</b></div><p style="font-size:26px;font-weight:500">AI Hub ‘보행 안전을 위한 도로 시설물’<br>한국 보행자 계단 사진 최대 4,000장으로 다시 학습</p></div>
+  <div class="foot" data-a style="--i:4">제보 AI: 이용자 제보를 Claude가 읽고 장애물 유형을 분류 → 사람이 확인 후 길찾기에 반영</div>
+</section>
+
+<!-- 12-2 AI 이동 부담 기준 -->
+<section class="slide" data-notes="다음 AI는 경로가 &#x27;얼마나 힘든지&#x27; 예측하는 모델입니다. 정답은 1~5점 느낌이 아니라 **걸린 시간, 멈춘 횟수, 심박수 같은 측정값**으로 만듭니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">04 AI</span><span class="page">13 / 17</span></div>
+  <div class="kicker" data-a>다음 AI · 이동 부담 예측 (추가 개발)</div>
+  <h2 data-a style="--i:1">정답은 ‘느낌’이 아니라<br>‘측정값’으로 만들어요</h2>
+  <div id="measures"></div>
+  <div data-a style="--i:7;position:absolute;left:96px;top:850px;font:700 34px var(--kr);color:var(--blue)">= 이동 부담 지수 0~100</div>
+  <div data-a style="--i:8;position:absolute;left:96px;top:905px;font:400 22px var(--kr);color:var(--muted)">가중치는 데이터 모으기 전에 고정 · 같은 사람·같은 유아차·같은 짐으로 측정</div>
+  <span class="chip" data-a style="--i:8;position:absolute;left:1100px;top:856px;background:#FDEBEB;color:var(--red)">1~5점 체감 점수 → 정답이 아닌 보조 지표 (Borg CR10)</span>
+</section>
+
+<!-- 13 차별점 -->
+<section class="slide" data-notes="일반 지도 앱은 **&#x27;얼마나 빠른가&#x27;**, 편한길로는 **&#x27;얼마나 편한가&#x27;**를 묻습니다. 부산 전체에서 경로를 **1초 안에** 계산합니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">05 차별점</span><span class="page">14 / 17</span></div>
+  <h2 style="top:170px">같은 길, 다른 질문</h2>
+  <div class="card" data-a style="--i:1;left:96px;top:300px;width:840px;height:360px"><b style="color:var(--muted);font-size:26px">일반 지도 앱</b><div class="num" style="font-size:96px;color:#BFC7D2;margin:30px 0">8분 · 450m</div><b style="color:var(--muted);font-size:30px">‘얼마나 빠른가’</b></div>
+  <div class="card" data-a style="--i:2;left:984px;top:300px;width:840px;height:360px;background:var(--blue);color:#fff"><b class="num" style="color:var(--sky);font-size:26px">편한길로</b><div class="num" style="font-size:96px;margin:30px 0">가파른 길 ↓</div><b style="font-size:30px">‘얼마나 편한가’ · 가파른 길</b></div>
+  <div id="strengths"></div>
+</section>
+
+<!-- 14 개발 이야기 -->
+<section class="slide dark" data-notes="막혔던 순간도 있었습니다. 계단이 안 잡혀 AI로 찾았고, 1분 넘던 계산을 **0.5초**로 줄였고, 검색 안 되던 장소를 늘렸습니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">06 개발하며 생긴 일</span><span class="page">15 / 17</span></div>
+  <h2 style="top:170px">막혔던 순간을 숫자로</h2>
+  <div id="stories"></div>
+</section>
+
+<!-- 15 앞으로 -->
+<section class="slide" data-notes="앞으로 한국 계단 AI, 육교·지하보도, 엘리베이터와 음성 안내를 넣겠습니다.">
+  <div class="top"><span class="chip brand"><svg viewBox="0 0 72 72" width="22" height="22" style="vertical-align:-5px;margin-right:7px"><rect width="72" height="72" rx="17" fill="#fff"/><path d="M20.6 20.1H51.4M28.7 20.1V42M43.3 20.1V42M14.6 54.3Q38 53.5 57.4 43.8" fill="none" stroke="#3361C9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.4" cy="29.1" r="3.9" fill="#F6C657"/></svg>편한길로</span><span class="chip sec">07 앞으로</span><span class="page">16 / 17</span></div>
+  <h2 style="top:170px">대회 이후에도 이어 갑니다</h2>
+  <div style="position:absolute;left:96px;right:96px;top:560px;height:4px;background:var(--bg)"><i class="line" style="position:absolute;inset:0;background:var(--blue);transform-origin:left;transform:scaleX(0)"></i></div>
+  <div id="roadmap"></div>
+</section>
+
+<!-- 16 마무리 -->
+<section class="slide blue" data-notes="오늘 가는 길이 조금 더 편해지도록, 편한길로를 계속 만들겠습니다. 감사합니다.">
+  <div class="num" data-a style="position:absolute;left:110px;top:250px;font-size:180px;view-transition-name:logo">편한길로</div>
+  <div data-a style="--i:1;position:absolute;left:120px;top:520px;font:700 60px/1.35 var(--kr)">오늘 가는 길이,<br>조금 더 편해지도록.</div>
+  <div data-a style="--i:2;position:absolute;left:120px;top:760px;font:500 32px var(--kr);color:var(--sky)">감사합니다</div>
+  <div data-a style="--i:3;position:absolute;left:120px;top:960px;font:500 24px var(--num);color:var(--sky)">github.com/LenisDev/Lenis</div>
+  <video class="video-card" data-a="scale" style="--i:2;left:1300px;top:140px;width:520px;height:800px;border-radius:44px" src="media/RouteDraw.mp4" muted playsinline preload="auto"></video>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="hint">← → 넘기기 · N 대본 · F 전체 화면</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+const at = (el, css) => Object.assign(el.style, css) && el;
+
+/* ---------- 반복되는 블록 채우기 ---------- */
+[["여윤우", "역할", "yeoyunu3-cloud", true], ["이름", "역할", "dimension0125"], ["이름", "역할", "juhyeok0920-ai"], ["이름", "역할", "pti72"]].forEach(([n, r, g, me], i) => {
+  $("#team").append(h(`<div class="card" data-a style="--i:${i + 1};left:${96 + i * 426}px;top:360px;width:402px;height:520px">
+    <div style="width:150px;height:150px;border-radius:50%;background:${me ? "var(--blue)" : "var(--sky)"};display:grid;place-items:center;font:700 48px var(--kr);color:${me ? "#fff" : "var(--blue)"}">${n === "이름" ? "?" : n.slice(-2)}</div>
+    <b style="display:block;font-size:40px;margin-top:40px">${n}</b><p style="font-size:26px;color:var(--blue);font-weight:500;margin-top:8px">${r}</p>
+    <p style="font:500 20px var(--num);color:var(--muted);margin-top:110px">${g}</p></div>`));
+});
+[["계단", "1곳", "0곳", 1, 0], ["최대 경사", "30%", "17.6%", 30, 17.6], ["가파른 구간", "575m", "458m", 575, 458]].forEach(([lab, a, b, va, vb], i) => {
+  const max = Math.max(va, vb) || 1, W = 470;
+  $("#compare4").append(h(`<div data-a style="--i:${i + 2};display:grid;grid-template-columns:230px 80px 1fr;row-gap:14px;align-items:center;margin-bottom:46px">
+    <b style="font-size:30px;grid-row:span 2">${lab}</b>
+    <span style="color:var(--muted);font-size:20px">최단</span><div style="display:flex;align-items:center;gap:18px"><div class="bar" style="width:${W}px;--i:${i * 2}"><i style="--w:${Math.max(va / max * 100, 1.5)}%;--c:var(--red)"></i></div><b class="num" style="font-size:34px;color:var(--red);white-space:nowrap">${a}</b></div>
+    <span style="color:var(--blue);font:700 20px var(--num)">편한길로</span><div style="display:flex;align-items:center;gap:18px"><div class="bar" style="width:${W}px;--i:${i * 2 + 1}"><i style="--w:${Math.max(vb / max * 100, 1.5)}%;--c:var(--blue)"></i></div><b class="num" style="font-size:34px;color:var(--blue);white-space:nowrap">${b}</b></div></div>`));
+});
+[["34", "유아차", "초량동 · 박지연", true], ["25", "여행용 캐리어", "관광객 · 이민준"], ["68", "손수레 · 무릎", "주민 · 김영희"]].forEach(([age, tag, who, hi], i) => {
+  $("#persona").append(h(`<div class="card" data-a style="--i:${i + 1};left:${96 + i * 584}px;top:320px;width:560px;height:420px;${hi ? "background:var(--blue);color:#fff" : ""}">
+    <span class="num" style="font-size:180px">${age}</span><b style="font-size:40px;color:${hi ? "var(--sky)" : "var(--muted)"}"> 세</b>
+    <b style="display:block;font-size:34px;margin-top:30px;color:${hi ? "#fff" : "var(--blue)"}">${tag}</b><p style="font-size:22px;color:${hi ? "var(--sky)" : "var(--muted)"};margin-top:6px">${who}</p></div>`));
+});
+[["부산역 → 초량6동 주민센터", "캐리어 · 311m → 88m", 72], ["초량6동 → 새부산병원", "유아차 · 227m → 141m", 38], ["부산역 → 이바구캠프", "유아차 · 575m → 458m · 계단 1 → 0", 20]].forEach(([a, b, p], i) => {
+  $("#routes3").append(h(`<div data-a style="--i:${i + 2};display:grid;grid-template-columns:620px 1fr;align-items:center;margin-bottom:56px">
+    <div><b style="font-size:30px">${a}</b><p style="color:var(--mutedD);font-size:20px;margin-top:6px">${b}</p></div>
+    <div style="display:flex;align-items:center;gap:24px"><div class="bar" style="width:880px;height:56px;--i:${i}"><i style="--w:${p / 72 * 100}%;--c:${i ? "var(--blue)" : "var(--blueL)"}"></i></div><b class="num" style="font-size:56px">−${p}%</b></div></div>`));
+});
+[["home", "지도 홈"], ["search", "목적지 검색"], ["compare", "경로 비교"], ["guide", "도보 안내"], ["report", "장애물 제보"]].forEach(([k, l], i) => {
+  const w = 393 * 0.74, gap = (1728 - 5 * w) / 4, x = 96 + i * (w + gap);
+  $("#screens").append(h(`<div data-a style="--i:${i + 1};position:absolute;left:${x}px;top:290px">
+    <div class="phone" style="position:relative;width:${w}px;height:${852 * 0.74}px;border-radius:30px${k === "compare" ? ";view-transition-name:phone" : ""}"><img src="media/${k}.png" alt="${l}"></div>
+    <p style="margin-top:24px;font-size:26px;font-weight:700"><span class="num" style="color:var(--blue);font-size:22px;margin-right:12px">0${i + 1}</span>${l}</p></div>`));
+});
+[["학습", "1.1만", "장", "공개 데이터셋 5개<br>계단·턱·경사로"], ["모델", "YOLO11n", "", "3종 객체 탐지<br>Apple M4 · 11.9시간"], ["분석", "2,500+", "장", "Mapillary<br>부산 거리 사진"], ["탐지", "1,000+", "개", "장애물 위치<br>→ 길찾기 비용에 반영"]].forEach(([t, n, u, d], i) => {
+  const cw = 384, cg = (1728 - 4 * cw) / 3, x = 96 + i * (cw + cg), last = i === 3;
+  $("#pipeline").append(h(`<div class="card" data-a style="--i:${i + 2};left:${x}px;top:520px;width:${cw}px;height:380px;${last ? "background:var(--blue)" : ""}">
+    <b style="color:${last ? "var(--sky)" : "var(--blueL)"};font-size:22px">${t}</b>
+    <div style="margin:26px 0 30px"><span class="num" style="font-size:${n.length > 6 ? 64 : 84}px">${n}</span><b style="font-size:28px;color:${last ? "var(--sky)" : "var(--mutedD)"}"> ${u}</b></div>
+    <p style="font-size:22px;line-height:1.5;color:${last ? "var(--sky)" : "var(--mutedD)"}">${d}</p></div>`));
+  if (i < 3) $("#pipeline").append(h(`<svg style="--i:${i + 3};position:absolute;left:${x + cw + 6}px;top:686px;overflow:visible" width="${cg - 12}" height="30" viewBox="0 0 ${cg - 12} 30">
+      <path class="draw" pathLength="1" style="--i:${i + 3}" d="M2 15 H${cg - 22}" stroke="var(--blueL)" stroke-width="4" stroke-linecap="round"/>
+      <path class="draw-head" style="--i:${i + 3}" d="M${cg - 30} 6 L${cg - 18} 15 L${cg - 30} 24" fill="none" stroke="var(--blueL)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`));
+});
+[["계단", "0.639", "정밀도 0.642 · 재현율 0.591", 0.639, "var(--blue)"], ["턱", "0.343", "학습 박스 2,059개", 0.343, "var(--blueL)"], ["경사로", "0.318", "학습 박스 583개", 0.318, "var(--blueL)"]].forEach(([lab, v, sub, val, c], i) => {
+  $("#classes").append(h(`<div data-a style="--i:${i + 3};display:grid;grid-template-columns:260px 1fr;align-items:center;margin-bottom:60px">
+    <div><b style="font-size:30px">${lab}</b><p style="color:var(--muted);font-size:20px">${sub}</p></div>
+    <div style="display:flex;align-items:center;gap:20px"><div class="bar" style="width:720px;--i:${i}"><i style="--w:${val * 100}%;--c:${c}"></i></div><b class="num" style="font-size:40px">${v}</b></div></div>`));
+});
+$("#found").append(h(`<b data-a style="--i:2;font-size:26px">AI가 찾은 장애물 <span class="num">1,000</span>여 개</b>`));
+[["경사로", 652, "var(--blueL)"], ["계단", 372, "var(--blue)"], ["턱", 52, "var(--red)"]].forEach(([lab, v, c], i) => {
+  $("#found").append(h(`<div data-a style="--i:${i + 3};display:flex;align-items:center;gap:22px;margin-top:46px">
+    <b style="width:110px;font-size:26px;color:var(--mutedD)">${lab}</b><div class="bar" style="width:640px;height:52px;--i:${i}"><i style="--w:${Math.max(v / 652 * 100, 1.5)}%;--c:${c}"></i></div><b class="num" style="font-size:40px">${v}</b></div>`));
+});
+[["16", "개 구·군", "부산 전체"], ["0.5", "초", "경로 계산"], ["6,600+", "곳", "장소 검색"], ["5", "가지", "이동 유형"]].forEach(([n, u, l], i) => {
+  $("#strengths").append(h(`<div data-a style="--i:${i + 3};position:absolute;left:${96 + i * 440}px;top:720px;width:400px;border-top:2px solid #DCE2EA;padding-top:30px">
+    <span class="num" style="font-size:88px">${n}</span><b style="font-size:26px;color:var(--blue)"> ${u}</b><p style="color:var(--muted);font-size:22px;margin-top:12px">${l}</p></div>`));
+});
+[["계단이 있는데 ‘계단 0곳’", "600곳", "+100곳", "지도에 등록된 계단 약 600곳 + AI가 찾은 후보 100여 곳", false], ["부산 전체로 넓히니 느려짐", "1분 40초", "0.5초", "첫 계산 뒤 저장 · 가까운 점 찾기와 탐색 방식 개선", true], ["‘서면역’ 검색 0건", "0건", "6,600곳+", "‘역’ 떼고 다시 찾기 · 부산 전체 장소 목록", true]].forEach(([t, a, b, d, strike], i) => {
+  $("#stories").append(h(`<div class="card" data-a style="--i:${i + 1};left:${96 + i * 584}px;top:320px;width:560px;height:600px">
+    <b style="font-size:28px">${t}</b>
+    <div class="num" style="font-size:64px;color:#6F7C8E;margin-top:60px;${strike ? "text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:5px" : ""}">${a}</div>
+    <div style="font:700 40px var(--num);color:var(--blueL);margin:16px 0">↓</div>
+    <div class="num" style="font-size:96px">${b}</div>
+    <p style="color:var(--mutedD);font-size:22px;margin-top:40px">${d}</p></div>`));
+});
+[["진행 중", "AI 계단 모델 v4", "AI Hub 한국 계단 사진"], ["다음", "육교·지하보도", "부산 공공데이터"], ["다음", "정밀 고도 자료", "30m → 더 촘촘하게"], ["계획", "엘리베이터·음성 안내", "출입구까지, 손 없이"]].forEach(([t, a, b], i) => {
+  const x = 96 + i * 440;
+  $("#roadmap").append(h(`<div data-a style="--i:${i + 2};position:absolute;left:${x}px;top:440px">
+    <span class="chip" style="${i === 0 ? "background:var(--blue);color:#fff" : ""}">${t}</span>
+    <div style="width:36px;height:36px;border-radius:50%;margin:62px 0 40px;border:4px solid ${i === 0 ? "var(--blue)" : "#DCE2EA"};background:${i === 0 ? "var(--blue)" : "#fff"}"></div>
+    <b style="font-size:34px">${a}</b><p style="color:var(--muted);font-size:24px;margin-top:8px">${b}</p></div>`));
+});
+
+[["①", "지연 비율", "실제 시간 ÷ 평지 예상 시간", "GPS"], ["②", "멈춤", "멈춘 횟수 · 초", "이동 영상"], ["③", "심박수 증가", "출발 전 대비 +bpm", "스마트워치"], ["④", "현장 실측", "최대 경사 % · 턱 cm · 계단 수", "경사계 앱"]].forEach(([n, head, d, tool], i) => {
+  const hi = i === 0;
+  $("#measures").append(h(`<div class="card" data-a style="--i:${i + 2};left:${96 + i * 438}px;top:470px;width:414px;height:330px;${hi ? "background:var(--blue);color:#fff" : ""}">
+    <div class="num" style="font-size:40px;color:${hi ? "var(--sky)" : "var(--blue)"}">${n}</div>
+    <b style="display:block;font-size:34px;margin-top:36px">${head}</b><p style="font-size:22px;margin-top:10px;color:${hi ? "var(--sky)" : "var(--muted)"}">${d}</p>
+    <span class="chip" style="position:absolute;left:36px;bottom:34px;${hi ? "background:#3378E6;color:#fff" : "background:#fff"}">${tool}</span></div>`));
+});
+/* ---------- 무대 크기 맞추기 ---------- */
+const stage = $("#stage");
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
+addEventListener("resize", fit); fit();
+
+/* ---------- 숫자 올라가기 ---------- */
+function countUp(slide) {
+  slide.querySelectorAll("[data-count]").forEach((el) => {
+    const to = +el.dataset.count, t0 = performance.now() + 250, dur = 1800;
+    const step = (t) => { const p = Math.min(Math.max((t - t0) / dur, 0), 1), e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      el.textContent = Math.round(to * e).toLocaleString("en-US"); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  const ring = slide.querySelector(".ring");
+  if (ring) { ring.style.transition = "none"; ring.style.strokeDashoffset = 1194; ring.getBoundingClientRect();
+    ring.style.transition = "stroke-dashoffset 2s cubic-bezier(0.16,1,0.3,1) .45s"; ring.style.strokeDashoffset = 1194 - 763;
+    const tip = slide.querySelector(".ring-tip"); if (tip) { tip.style.transition = "none"; tip.style.transform = "rotate(0deg)"; tip.style.opacity = 0; tip.getBoundingClientRect();
+      tip.style.transition = "transform 2s cubic-bezier(0.16,1,0.3,1) .45s, opacity .3s ease .45s"; tip.style.transform = `rotate(${0.639 * 360}deg)`; tip.style.opacity = 1; } }
+  const line = slide.querySelector(".line");
+  if (line) { line.style.transition = "none"; line.style.transform = "scaleX(0)"; line.getBoundingClientRect();
+    line.style.transition = "transform 1.8s cubic-bezier(0.16,1,0.3,1) .35s"; line.style.transform = "scaleX(.22)"; }
+}
+
+/* ---------- 넘기기 ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+const notes = $("#notes"), bar = $("#progress");
+let cur = Math.min(Math.max(parseInt(location.hash.slice(1)) || 0, 0), slides.length - 1);
+const md = (s) => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/\n/g, "<br><br>");
+
+function show(i) {
+  slides.forEach((s, k) => {
+    s.classList.toggle("active", k === i);
+    s.querySelectorAll("video").forEach((v) => { if (k === i) { v.currentTime = 0; setTimeout(() => v.play().catch(() => {}), v.classList.contains("chart") ? 550 : 350); } else { v.pause(); v.currentTime = 0; } });
+  });
+  countUp(slides[i]);
+  notes.innerHTML = `<b>${i + 1} / ${slides.length}</b><br>` + md(slides[i].dataset.notes || "");
+  bar.style.width = `${(i / (slides.length - 1)) * 100}%`;
+  history.replaceState(null, "", "#" + i);
+}
+function go(d) {
+  const next = Math.min(Math.max(cur + d, 0), slides.length - 1);
+  if (next === cur) return;
+  cur = next;
+  if (document.startViewTransition) document.startViewTransition(() => show(cur));
+  else show(cur);
+}
+addEventListener("keydown", (e) => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(1); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(-1); }
+  else if (e.key === "n" || e.key === "N") notes.classList.toggle("show");
+  else if (e.key === "f" || e.key === "F") (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+});
+stage.addEventListener("click", (e) => go(e.clientX > innerWidth / 3 ? 1 : -1));
+addEventListener("hashchange", () => { const n = parseInt(location.hash.slice(1)); if (!isNaN(n) && n !== cur) { cur = Math.min(Math.max(n, 0), slides.length - 1); show(cur); } });
+show(cur);
+</script>
+</body>
+</html>
